@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Cleaning Activities{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #eef2ff, #f9fafc);
+    color: #1e293b;
+  }
+
+  .cleaning-wrapper {
+    max-width: 950px;
+    margin: 70px auto;
+    background: #ffffffcc;
+    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    box-shadow: 0 6px 30px rgba(99, 102, 241, 0.25);
+    padding: 40px;
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    text-align: center;
+    background: linear-gradient(90deg, #6366f1, #a855f7, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    font-size: 1.9rem;
+    margin-bottom: 25px;
+  }
+
+  .btn {
+    display: inline-block;
+    background: linear-gradient(90deg, #6366f1, #a855f7, #3b82f6);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.25);
+    transition: all 0.3s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  thead {
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    color: white;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 15px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  tbody tr:hover {
+    background: rgba(99, 102, 241, 0.08);
+    transition: 0.3s;
+  }
+
+  tfoot {
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+
+  .status-completed {
+    background: #10b981;
+    color: white;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .status-pending {
+    background: #facc15;
+    color: #1e293b;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  td[colspan="5"] {
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+    color: #6b7280;
+  }
+
+  @media (max-width: 768px) {
+    .cleaning-wrapper {
+      padding: 25px 15px;
+    }
+    th, td {
+      font-size: 13px;
+      padding: 8px;
+    }
+    .btn {
+      display: block;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+  }
+</style>
+
+<div class="cleaning-wrapper">
+  <h2>🧹 My Cleaning Activities</h2>
+
+  <!-- Button to add new entry -->
+  <a href="{% url 'staff:add_cleaning_entry' %}" class="btn">+ Add New Activity</a>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Activity Type</th>
+        <th>Description</th>
+        <th>Points</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Loop over 'activities' to match your ListView context -->
+      {% for entry in activities %}
+      <tr>
+        <td>{{ entry.date }}</td>
+        <td>{{ entry.get_activity_type_display }}</td>
+        <td>{{ entry.description|default:"—" }}</td>
+        <td>{{ entry.points }}</td>
+        <td>
+          {% if entry.is_completed %}
+            <span class="status-completed">Approved</span>
+          {% else %}
+            <span class="status-pending">Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">No cleaning activities recorded yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+
+    {% if total_points %}
+    <tfoot>
+      <tr>
+        <td colspan="3"></td>
+        <td colspan="2">Total Points: {{ total_points }}</td>
+      </tr>
+    </tfoot>
+    {% endif %}
+  </table>
+</div>
+{% endblock %}

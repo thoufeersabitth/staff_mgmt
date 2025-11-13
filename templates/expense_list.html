@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Expense List{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #eef2ff, #ffffff);
+    color: #1e293b;
+  }
+
+  .expense-list-wrapper {
+    max-width: 1000px;
+    margin: 60px auto;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(99, 102, 241, 0.25);
+    backdrop-filter: blur(10px);
+    padding: 40px 50px;
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .expense-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .expense-header h2 {
+    background: linear-gradient(90deg, #6366f1, #a855f7, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+
+  .btn-add, .btn-filter {
+    background: linear-gradient(90deg, #6366f1, #a855f7, #3b82f6);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: 0.3s ease;
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.25);
+    text-decoration: none;
+  }
+
+  .btn-add:hover, .btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+  }
+
+  .filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+  }
+
+  input[type="date"] {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  thead {
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    color: white;
+  }
+
+  th, td {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 15px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  tbody tr {
+    background-color: rgba(255, 255, 255, 0.9);
+    transition: all 0.3s ease;
+  }
+
+  tbody tr:hover {
+    background-color: #f1f5ff;
+    transform: scale(1.01);
+  }
+
+  .btn-delete {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    font-size: 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.3s ease;
+  }
+
+  .btn-delete:hover {
+    background: #dc2626;
+    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 30px;
+    color: #94a3b8;
+    font-size: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .expense-list-wrapper { padding: 25px; }
+    table { font-size: 14px; }
+    .expense-header { flex-direction: column; gap: 15px; }
+    .btn-add, .btn-filter { width: 100%; text-align: center; }
+  }
+</style>
+
+<div class="expense-list-wrapper">
+  <div class="expense-header">
+    <h2>💼 Expense List</h2>
+    <a href="{% url 'staff:expense_add' %}" class="btn-add">+ Add Expense</a>
+  </div>
+
+  <!-- ✅ Filter Form -->
+  <form method="GET" class="filter-form">
+    <label><strong>From:</strong></label>
+    <input type="date" name="from_date" value="{{ request.GET.from_date }}">
+    <label><strong>To:</strong></label>
+    <input type="date" name="to_date" value="{{ request.GET.to_date }}">
+    <button type="submit" class="btn-filter">Apply</button>
+    <a href="{% url 'staff:expense_list' %}?today=1" class="btn-filter">Today</a>
+  </form>
+
+  {% if expenses %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Amount (₹)</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ expense.type }}</td>
+            <td>{{ expense.amount }}</td>
+            <td>{{ expense.date }}</td>
+            <td>{{ expense.description|default:"—" }}</td>
+            <td>
+              <a href="{% url 'staff:delete_expense' expense.id %}"
+                 class="btn-delete"
+                 onclick="return confirm('Delete this expense?');">
+                 Delete
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="no-data">
+      <p>No expenses found for the selected date range.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

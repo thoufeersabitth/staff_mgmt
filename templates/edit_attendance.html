@@ -1,0 +1,22 @@
+<h2>Edit Attendance - {{ attendance.staff.name }} ({{ attendance.date }})</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <label>Staff:</label>
+    <select name="staff" required>
+        {% for staff in staff_list %}
+            <option value="{{ staff.id }}" {% if staff == attendance.staff %}selected{% endif %}>{{ staff.name }}</option>
+        {% endfor %}
+    </select>
+    <br><br>
+
+    {% for session in sessions %}
+        <label>Session {{ forloop.counter }} In Time:</label>
+        <input type="time" name="in_time_{{ session.id }}" value="{{ session.in_time }}">
+        <label>Out Time:</label>
+        <input type="time" name="out_time_{{ session.id }}" value="{{ session.out_time }}">
+        <br><br>
+    {% endfor %}
+
+    <button type="submit">Update Attendance</button>
+</form>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Add Expense{% endblock %}
+
+{% block content %}
+<style>
+  body { font-family: 'Poppins', sans-serif; background: radial-gradient(circle at top left, #eef2ff, #fff); color: #1e293b; }
+  .expense-wrapper { max-width: 600px; margin: 50px auto; background: #fff; border-radius: 15px; padding: 30px; box-shadow: 0 6px 25px rgba(99,102,241,0.15); }
+  h2 { text-align: center; font-weight: 700; font-size: 1.8rem; background: linear-gradient(90deg,#6366f1,#a855f7,#3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 25px; }
+  label { font-weight: 500; margin-bottom: 4px; display: block; }
+  input, textarea { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #c7d2fe; margin-bottom: 15px; }
+  textarea { resize: none; height: 60px; }
+  .actions { text-align: center; margin-top: 20px; display: flex; justify-content: center; gap: 12px; }
+  button { background: linear-gradient(90deg,#6366f1,#a855f7,#3b82f6); color: #fff; padding: 10px 24px; border-radius: 10px; border: none; cursor: pointer; }
+  .btn-back { background: #f3f4f6; color: #374151; border: 1px solid #c7d2fe; padding: 10px 20px; border-radius: 10px; text-decoration: none; }
+</style>
+
+<div class="expense-wrapper">
+  <h2>💰 Add Expense</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <small style="color:red;">{{ field.errors|striptags }}</small>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="actions">
+      <button type="submit">Save</button>
+      <a href="{% url 'staff:expense_list' %}" class="btn-back">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

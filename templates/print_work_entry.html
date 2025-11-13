@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Work Entry - #{{ entry.daily_entry_number }}</title>
+    <style>
+        /* ===== General Body ===== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 30px auto;
+            max-width: 800px;
+            color: #000;
+            background: #fff;
+            line-height: 1.5;
+        }
+
+        /* ===== Headers ===== */
+        h1 { text-align: center; font-size: 28px; margin-bottom: 5px; letter-spacing: 1px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+        h2 { text-align: center; font-size: 18px; margin-bottom: 25px; font-weight: 400; }
+
+        /* ===== Table Styling ===== */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { padding: 10px 15px; border: 1px solid #000; text-align: left; font-size: 16px; }
+        th { background-color: #f0f0f0; font-weight: 600; }
+        .total-row td { font-weight: bold; background-color: #e8e8e8; }
+
+        /* ===== Buttons ===== */
+        .buttons { text-align: center; margin-top: 20px; }
+        .buttons button, .buttons a { padding: 10px 20px; margin: 5px; border: 1px solid #000; background-color: #fff; color: #000; border-radius: 4px; font-size: 16px; text-decoration: none; cursor: pointer; transition: 0.2s all; }
+        .buttons button:hover, .buttons a:hover { background-color: #f0f0f0; }
+
+        @media print { .buttons { display: none; } body { margin: 0; } table { page-break-inside: auto; } tr { page-break-inside: avoid; page-break-after: auto; } }
+        @media (max-width: 600px) { body { margin: 10px; } th, td { padding: 8px 10px; font-size: 14px; } }
+    </style>
+</head>
+<body>
+
+<h1>Akshaya Center Pulikkal</h1>
+<h2>{{ entry.date|date:"M d, Y" }}</h2>
+
+<table>
+    <tr><th>Staff</th><td>{{ entry.staff.name }}</td></tr>
+    <tr><th>Service</th><td>{{ entry.service.name }}</td></tr>
+    <tr><th>Customer Name</th><td>{{ entry.name }}</td></tr>
+    <tr><th>Phone</th><td>{{ entry.phone }}</td></tr>
+    <tr><th>Address</th><td>{{ entry.address }}</td></tr>
+    <tr><th>Description</th><td>{{ entry.description }}</td></tr>
+    <tr><th>Bank Charge</th><td>{{ entry.bank_charge }}</td></tr>
+    <tr><th>Service Charge</th><td>{{ entry.service_charge }}</td></tr>
+    <tr class="total-row"><th>Total</th><td>{{ entry.bank_charge|add:entry.service_charge }}</td></tr>
+</table>
+
+<div class="buttons">
+    <button onclick="window.print()">Print</button>
+    <a href="{% url 'staff:work_entries' %}">Back</a>
+</div>
+
+</body>
+</html>

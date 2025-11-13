@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attendance List {% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper container py-5">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-5 fade-in-top">
+    <h2 class="fw-bold mb-0 text-gradient d-flex align-items-center">
+      <i class="bi bi-calendar-check me-3"></i> Attendance List
+    </h2>
+    <div class="pulse-badge">
+      <span class="badge bg-gradient-primary text-white px-4 py-2 shadow-lg">
+        <i class="bi bi-calendar3 me-1"></i> {{ today|date:"F d, Y" }}
+      </span>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE CARD -->
+  <div class="card glass morph-card table-pro shadow-xl" data-aos="fade-up">
+    <div class="card-header py-4 px-4 d-flex justify-content-between align-items-center gradient-header">
+      <h5 class="fw-bold mb-0 text-white d-flex align-items-center">
+        <i class="bi bi-people-fill me-2"></i> Today's Attendance
+      </h5>
+      <small class="text-white opacity-75">{{ attendance_with_validity|length }} Staff</small>
+    </div>
+
+    <div class="table-responsive p-3">
+      <table class="table align-middle text-center mb-0 table-hover modern-table">
+        <thead>
+          <tr class="text-secondary fw-semibold">
+            <th>Staff</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+            <th>Valid?</th>
+            <th>Total Time</th>
+            <th>Extra/Short</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for item in attendance_with_validity %}
+          <tr class="table-row-glass {% if item.is_valid == False %}invalid-row{% elif item.status == 'Extra' %}extra-row{% elif item.status == 'Short' %}short-row{% endif %}">
+            <td class="fw-semibold text-dark d-flex align-items-center gap-2">
+              <div class="avatar-sm">
+                <i class="bi bi-person-circle"></i>
+              </div>
+              {{ item.staff.name }}
+            </td>
+            <td>
+              {% if item.sessions.exists %}
+                {% for session in item.sessions %}
+                  <div class="time-entry text-success fw-medium">{{ session.in_time|time:"g:i A" }}</div>
+                {% endfor %}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if item.sessions.exists %}
+                {% for session in item.sessions %}
+                  <div class="time-entry {% if not session.out_time %}text-warning{% else %}text-danger{% endif %} fw-medium">
+                    {{ session.out_time|default:"Active"|time:"g:i A" }}
+                  </div>
+                {% endfor %}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if item.is_valid == True %}
+                <i class="bi bi-check-circle-fill text-success valid-glow"></i>
+              {% elif item.is_valid == False %}
+                <i class="bi bi-x-circle-fill text-danger invalid-glow"></i>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            — <td class="fw-bold text-primary">{{ item.total_worked|default:"—" }}</td>
+            <td>
+              {% if item.status == 'Extra' %}
+                <span class="badge bg-success-subtle text-success">+{{ item.status }}</span>
+              {% elif item.status == 'Short' %}
+                <span class="badge bg-danger-subtle text-danger">-{{ item.status }}</span>
+              {% else %}
+                <span class="text-muted">{{ item.status|default:"—" }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if item.last_session and not item.last_session.out_time %}
+                <a href="{% url 'staff:check_out' item.staff.id %}" class="btn btn-sm btn-punch-out">
+                  <i class="bi bi-box-arrow-right me-1"></i> Punch Out
+                </a>
+              {% else %}
+                <a href="{% url 'staff:check_in' item.staff.id %}" class="btn btn-sm btn-punch-in">
+                  <i class="bi bi-box-arrow-in-left me-1"></i> Punch In
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-muted fst-italic py-5">No attendance records for today.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+        <tfoot class="bg-light-subtle">
+          <tr class="fw-bold text-dark">
+            <td colspan="7" class="text-end pe-3">Total Present: {{ attendance_with_validity|length }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ENHANCED STYLES (Same as Dashboard – Ultra Pro Max) -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+
+  .dashboard-wrapper { max-width: 1400px; }
+
+  /* GLASSMORPHISM */
+  .glass {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+  }
+
+  .morph-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  /* GRADIENTS */
+  .bg-gradient-primary { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+  .gradient-header {
+    background: linear-gradient(90deg, #5b21b6, #7c3aed, #a855f7);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .text-gradient {
+    background: linear-gradient(90deg, #7c3aed, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* AVATAR */
+  .avatar-sm {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: white; display: grid; place-items: center;
+    font-size: 0.9rem;
+  }
+
+  /* TIME ENTRIES */
+  .time-entry { margin: 4px 0; font-size: 0.95rem; }
+
+  /* VALID / INVALID GLOW */
+  .valid-glow {
+    font-size: 1.4rem;
+    color: #10b981;
+    filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.5));
+    animation: checkBounce 0.6s ease;
+  }
+
+  .invalid-glow {
+    font-size: 1.4rem;
+    color: #ef4444;
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5));
+  }
+
+  @keyframes checkBounce {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  /* ROW HIGHLIGHTS */
+  .invalid-row { background: rgba(239, 68, 68, 0.1) !important; border-left: 4px solid #ef4444; }
+  .extra-row { background: rgba(34, 197, 94, 0.1) !important; border-left: 4px solid #22c55e; }
+  .short-row { background: rgba(251, 146, 60, 0.1) !important; border-left: 4px solid #fb923c; }
+
+  /* PUNCH BUTTONS */
+  .btn-punch-in, .btn-punch-out {
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 6px 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .btn-punch-in {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+  }
+
+  .btn-punch-out {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+  }
+
+  .btn-punch-in:hover, .btn-punch-out:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  /* TABLE STYLES */
+  .modern-table {
+    border-collapse: separate !important;
+    border-spacing: 0 12px !important;
+  }
+
+  .table-row-glass {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .table-row-glass:hover {
+    background: rgba(167, 139, 250, 0.15);
+    transform: translateY(-2px);
+  }
+
+  /* PULSE BADGE */
+  .pulse-badge .badge { animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+  }
+
+  /* FADE IN */
+  .fade-in-top {
+    animation: fadeInTop 0.8s ease forwards;
+  }
+
+  @keyframes fadeInTop {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .table thead { display: none; }
+    .table tbody td {
+      display: block;
+      text-align: right;
+      padding: 8px 12px;
+      position: relative;
+    }
+    .table tbody td:before {
+      content: attr(data-label);
+      position: absolute;
+      left: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .table-row-glass { padding: 12px; }
+  }
+</style>
+
+<!-- AOS + Scripts -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ once: true });
+</script>
+{% endblock %}

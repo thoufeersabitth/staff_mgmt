@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Work Entries{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper container py-5">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-5 fade-in-top">
+    <h2 class="fw-bold mb-0 text-gradient d-flex align-items-center">
+      <i class="bi bi-briefcase-fill me-3"></i> Work Entries
+    </h2>
+    <div class="pulse-badge">
+      <span class="badge bg-gradient-primary text-white px-4 py-2 shadow-lg">
+        <i class="bi bi-calendar3 me-1"></i> {{ today|date:"F d, Y" }}
+      </span>
+    </div>
+  </div>
+
+  <!-- ADD BUTTON -->
+  <div class="mb-4 text-end">
+    <a href="{% url 'staff:add_work_entry' %}" class="btn btn-gradient btn-add-work">
+      <i class="bi bi-plus-circle me-2"></i> Add Work Entry
+    </a>
+  </div>
+
+  <!-- WORK ENTRIES CARD -->
+  <div class="card glass morph-card table-pro shadow-xl" data-aos="fade-up">
+    <div class="card-header py-4 px-4 d-flex justify-content-between align-items-center work-summary-header">
+      <h5 class="fw-bold mb-0 text-gradient d-flex align-items-center">
+        <i class="bi bi-list-check me-2"></i> Today's Work Summary
+      </h5>
+      <small class="text-white opacity-90 fw-semibold summary-count">{{ entries_with_total|length }} Entries</small>
+    </div>
+
+    <div class="table-responsive p-3">
+      <table class="table align-middle text-center mb-0 table-hover modern-table">
+        <thead>
+          <tr class="text-secondary fw-semibold">
+            <th>#</th>
+            <th>Staff</th>
+            <th>Service</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Bank</th>
+            <th>Service</th>
+            <th>Total</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in entries_with_total %}
+          <tr class="table-row-glass">
+            <td class="fw-medium">{{ item.entry.daily_entry_number }}</td>
+            <td class="fw-semibold text-dark d-flex align-items-center gap-2 justify-content-center">
+              <div class="avatar-sm">
+                <i class="bi bi-person"></i>
+              </div>
+              {{ item.entry.staff.name }}
+            </td>
+            <td>
+              <span class="badge bg-primary-subtle text-primary px-3 py-1">
+                {{ item.entry.service.name }}
+              </span>
+            </td>
+            <td>{{ item.entry.name|default:"—" }}</td>
+            <td>
+              <a href="tel:{{ item.entry.phone }}" class="text-decoration-none text-info">
+                {{ item.entry.phone|default:"—" }}
+              </a>
+            </td>
+            <td>
+              <small class="text-muted text-truncate d-inline-block" style="max-width: 120px;" title="{{ item.entry.address }}">
+                {{ item.entry.address|default:"—" }}
+              </small>
+            </td>
+            <td class="text-secondary">₹{{ item.entry.bank_charge|floatformat:0 }}</td>
+            <td class="text-success fw-bold">₹{{ item.entry.service_charge|floatformat:0 }}</td>
+            <td class="fw-bold text-dark">₹{{ item.total|floatformat:0 }}</td>
+            <td>
+              <div class="d-flex gap-1 justify-content-center">
+                <a href="{% url 'staff:edit_work_entry' item.entry.id %}" 
+                   class="btn btn-sm btn-action-edit" title="Edit">
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+                <a href="{% url 'staff:delete_work_entry' item.entry.id %}" 
+                   class="btn btn-sm btn-action-delete" 
+                   onclick="return confirm('Delete this entry?');" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </a>
+                <a href="{% url 'staff:print_work_entry' item.entry.id %}" 
+                   class="btn btn-sm btn-action-print" target="_blank" title="Print">
+                  <i class="bi bi-printer"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-muted fst-italic py-5">
+              <i class="bi bi-inbox display-6 d-block mb-3 opacity-50"></i>
+              No work entries recorded for today.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ULTRA PRO MAX STYLES (Updated for Summary Colors) -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+
+  .dashboard-wrapper { max-width: 1400px; }
+
+  /* GLASSMORPHISM */
+  .glass {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+  }
+
+  .morph-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  /* WORK SUMMARY HEADER (New Teal-Green Gradient for Fresh Look) */
+  .work-summary-header {
+    background: linear-gradient(90deg, #0d9488, #14b8a6, #22d3ee); /* Teal to Cyan */
+    border-radius: 20px 20px 0 0;
+  }
+
+  /* SUMMARY TEXT COLORS */
+  .text-gradient {
+    background: linear-gradient(90deg, #7c3aed, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .summary-count {
+    background: linear-gradient(90deg, #ffffff, #ecfeff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1rem;
+  }
+
+  /* DEFAULT GRADIENTS (Kept for Other Elements) */
+  .gradient-header {
+    background: linear-gradient(90deg, #5b21b6, #7c3aed, #a855f7);
+    border-radius: 20px 20px 0 0;
+  }
+  .bg-gradient-primary { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+
+  /* ADD BUTTON */
+  .btn-add-work {
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    transition: all 0.3s ease;
+  }
+  .btn-add-work:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(124, 58, 237, 0.4);
+  }
+
+  /* ACTION BUTTONS */
+  .btn-action-edit { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
+  .btn-action-delete { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+  .btn-action-print { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1e293b; }
+  .btn-sm {
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+  }
+  .btn-sm:hover {
+    transform: translateY(-2px) scale(1.05);
+    opacity: 0.95;
+  }
+
+  /* AVATAR */
+  .avatar-sm {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: white; display: grid; place-items: center;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* TABLE */
+  .modern-table {
+    border-collapse: separate !important;
+    border-spacing: 0 12px !important;
+  }
+  .table-row-glass {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  .table-row-glass:hover {
+    background: rgba(167, 139, 250, 0.15);
+    transform: translateY(-2px);
+  }
+
+  /* PULSE BADGE */
+  .pulse-badge .badge { animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+  }
+
+  /* FADE IN */
+  .fade-in-top { animation: fadeInTop 0.8s ease forwards; }
+  @keyframes fadeInTop {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 992px) {
+    .table thead { display: none; }
+    .table tbody td {
+      display: block;
+      text-align: right;
+      padding: 10px 15px;
+      position: relative;
+    }
+    .table tbody td:before {
+      content: attr(data-label);
+      position: absolute;
+      left: 15px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .table-row-glass { padding: 15px; }
+    .btn-add-work { width: 100%; justify-content: center; }
+  }
+</style>
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ once: true });
+</script>
+{% endblock %}

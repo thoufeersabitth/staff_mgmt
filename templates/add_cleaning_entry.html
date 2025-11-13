@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Add Cleaning Entry{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .cleaning-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+    animation: fadeIn 0.7s ease-in-out;
+  }
+
+  .cleaning-card {
+    width: 100%;
+    max-width: 600px;
+    background: #fff;
+    padding: 40px 35px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+    transition: all 0.3s ease;
+  }
+
+  .cleaning-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+  }
+
+  .cleaning-card h2 {
+    text-align: center;
+    font-weight: 700;
+    color: #4338ca;
+    margin-bottom: 25px;
+    position: relative;
+    background: linear-gradient(90deg, #4f46e5, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: textGlow 2s infinite alternate;
+  }
+
+  .form-group {
+    position: relative;
+    margin-bottom: 25px;
+  }
+
+  .form-group label {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    color: #6b7280;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f9fafb;
+    transition: 0.3s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: #6366f1;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+
+  .form-group input:focus + label,
+  .form-group input:not(:placeholder-shown) + label,
+  .form-group select:focus + label,
+  .form-group textarea:focus + label,
+  .form-group textarea:not(:placeholder-shown) + label {
+    top: -9px;
+    left: 10px;
+    font-size: 0.75rem;
+    background: #fff;
+    padding: 0 6px;
+    color: #4f46e5;
+  }
+
+  .btn-submit {
+    width: 100%;
+    background: linear-gradient(to right, #4f46e5, #6366f1);
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
+  }
+
+  @keyframes textGlow {
+    from { text-shadow: 0 0 10px rgba(99,102,241,0.3); }
+    to { text-shadow: 0 0 20px rgba(99,102,241,0.6); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div class="cleaning-wrapper">
+  <div class="cleaning-card">
+    <h2>Add Cleaning Entry</h2>
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        {{ form.activity_type }}
+        <label for="id_activity_type">Activity Type</label>
+      </div>
+
+      <div class="form-group">
+        {{ form.description }}
+        <label for="id_description">Description</label>
+      </div>
+
+      <div class="form-group">
+        {{ form.points }}
+        <label for="id_points">Points</label>
+      </div>
+
+      <button type="submit" class="btn-submit">Submit Cleaning Entry</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

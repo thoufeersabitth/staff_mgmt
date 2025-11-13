@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper container py-5">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-5 fade-in-top">
+    <h2 class="fw-bold mb-0 text-gradient d-flex align-items-center">
+      <i class="bi bi-graph-up me-3"></i> Attendance Report
+    </h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'staff:attendance_list' %}" class="btn btn-outline-glass">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+      <div class="pulse-badge">
+        <span class="badge bg-gradient-primary text-white px-4 py-2 shadow-lg">
+          <i class="bi bi-calendar-range me-1"></i> {{ start_date|date:"M d" }} – {{ end_date|date:"M d, Y" }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER CARD -->
+  <div class="card glass morph-card mb-5" data-aos="fade-up">
+    <div class="card-body p-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold text-muted">Start Date</label>
+          <input type="date" name="start_date" class="form-control glass-input" value="{{ start_date|date:'Y-m-d' }}" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold text-muted">End Date</label>
+          <input type="date" name="end_date" class="form-control glass-input" value="{{ end_date|date:'Y-m-d' }}" required>
+        </div>
+
+        {% if current_staff.role == 'manager' %}
+        <div class="col-md-3">
+          <label class="form-label fw-semibold text-muted">Staff Member</label>
+          <select name="staff_id" class="form-select glass-input">
+            <option value="">All Staff ({{ staff_list|length }})</option>
+            {% for staff in staff_list %}
+              <option value="{{ staff.id }}" {% if staff.id|stringformat:"s" == selected_staff|stringformat:"s" %}selected{% endif %}>
+                {{ staff.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-gradient w-100 h-100 d-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-funnel-fill"></i> Apply Filter
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REPORT TABLE CARD -->
+  <div class="card glass morph-card table-pro shadow-xl" data-aos="fade-up" data-aos-delay="100">
+    <div class="card-header py-4 px-4 d-flex justify-content-between align-items-center gradient-header">
+      <h5 class="fw-bold mb-0 text-white d-flex align-items-center">
+        <i class="bi bi-table me-2"></i> Daily Attendance Summary
+      </h5>
+      <small class="text-white opacity-80">{{ daily_report|length }} Records</small>
+    </div>
+
+    <div class="table-responsive p-3">
+      <table class="table align-middle text-center mb-0 table-hover modern-table">
+        <thead>
+          <tr class="text-secondary fw-semibold">
+            <th>#</th>
+            <th>Date</th>
+            <th>Staff</th>
+            <th>First In</th>
+            <th>Last Out</th>
+            <th>Worked</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in daily_report %}
+          <tr class="table-row-glass {% if record.holiday %}holiday-row{% elif not record.is_valid %}invalid-row{% elif record.status == 'Present' %}present-row{% endif %}">
+            <td class="fw-medium">{{ forloop.counter }}</td>
+            <td>
+              <div class="d-flex flex-column">
+                <span class="fw-semibold text-dark">{{ record.date|date:"M d" }}</span>
+                <small class="text-muted">{{ record.date|date:"D" }}</small>
+              </div>
+            </td>
+            <td class="fw-semibold text-dark">
+              {% if record.staff %}
+                <div class="d-flex align-items-center gap-2 justify-content-center">
+                  <div class="avatar-sm">
+                    <i class="bi bi-person"></i>
+                  </div>
+                  {{ record.staff.name }}
+                </div>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if record.first_in %}
+                <span class="badge bg-success-subtle text-success px-3 py-1">
+                  {{ record.first_in|time:"h:i A" }}
+                </span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if record.last_out %}
+                <span class="badge bg-danger-subtle text-danger px-3 py-1">
+                  {{ record.last_out|time:"h:i A" }}
+                </span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-info-subtle text-info fw-bold px-3 py-2">
+                {{ record.worked|default:"—" }}
+              </span>
+            </td>
+            <td>
+              {% if record.holiday %}
+                <span class="badge bg-warning-subtle text-warning fw-bold">
+                  <i class="bi bi-sun me-1"></i> Holiday
+                </span>
+              {% elif record.is_valid %}
+                <span class="badge bg-success-subtle text-success fw-bold">
+                  <i class="bi bi-check-circle-fill"></i> {{ record.status }}
+                </span>
+              {% else %}
+                <span class="badge bg-danger-subtle text-danger fw-bold">
+                  <i class="bi bi-x-circle-fill"></i> {{ record.status }}
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-muted fst-italic py-5">
+              <i class="bi bi-inbox display-6 d-block mb-3 text-muted opacity-50"></i>
+              No records found for the selected date range.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ULTRA PRO MAX STYLES (unchanged) -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+
+  .dashboard-wrapper { max-width: 1400px; }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+  }
+
+  .morph-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .glass-input {
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+  }
+  .glass-input:focus {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: #a855f7;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.3);
+  }
+
+  .btn-outline-glass {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: white;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-glass:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .btn-gradient {
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-weight: 600;
+    padding: 12px;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    transition: all 0.3s ease;
+  }
+  .btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(124, 58, 237, 0.4);
+  }
+
+  .gradient-header {
+    background: linear-gradient(90deg, #5b21b6, #7c3aed, #a855f7);
+    border-radius: 20px 20px 0 0;
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #7c3aed, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .bg-gradient-primary { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+
+  .avatar-sm {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: white; display: grid; place-items: center;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  .holiday-row {
+    background: rgba(251, 191, 36, 0.15) !important;
+    border-left: 4px solid #fbbf24;
+  }
+  .invalid-row {
+    background: rgba(239, 68, 68, 0.12) !important;
+    border-left: 4px solid #ef4444;
+  }
+  .present-row {
+    background: rgba(34, 197, 94, 0.08) !important;
+    border-left: 4px solid #22c55e;
+  }
+
+  .modern-table {
+    border-collapse: separate !important;
+    border-spacing: 0 12px !important;
+  }
+  .table-row-glass {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  .table-row-glass:hover {
+    background: rgba(167, 139, 250, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .pulse-badge .badge { animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+  }
+
+  .fade-in-top { animation: fadeInTop 0.8s ease forwards; }
+  @keyframes fadeInTop {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .table thead { display: none; }
+    .table tbody td {
+      display: block;
+      text-align: right;
+      padding: 10px 15px;
+      position: relative;
+    }
+    .table tbody td:before {
+      content: attr(data-label);
+      position: absolute;
+      left: 15px;
+      font-weight: 600;
+      color:   #64748b;
+    }
+    .table-row-glass { padding: 15px; }
+  }
+</style>
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ once: true });
+</script>
+{% endblock %}

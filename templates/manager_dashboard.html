@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Approve Cleaning{% endblock %}
+
+{% block role_links %}
+<li><a href="{% url 'staff:manager_cleaning_dashboard' %}">Approve Cleaning</a></li>
+<li><a href="{% url 'staff:staff_shift_management' %}">Staff & Shift Management</a></li>
+{% endblock %}
+
+{% block content %}
+<h2>Pending Cleaning Approvals</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Staff</th>
+            <th>Activity</th>
+            <th>Description</th>
+            <th>Points</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in pending_entries %}
+        <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.staff.name }}</td>
+            <td>{{ entry.get_activity_type_display }}</td>
+            <td>{{ entry.description }}</td>
+            <td>{{ entry.points }}</td>
+            <td>
+                <form method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="entry_id" value="{{ entry.id }}">
+                    <button type="submit" name="action" value="approve">✅ Approve</button>
+                    <button type="submit" name="action" value="reject">❌ Reject</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No pending entries.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

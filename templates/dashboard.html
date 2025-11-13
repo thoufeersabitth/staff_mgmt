@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Staff Performance{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper container py-5">
+
+  <!-- ANIMATED BACKGROUND ORBS -->
+  <div class="position-fixed top-0 start-0 w-100 h-100 overflow-hidden" style="z-index: 0; pointer-events: none;">
+    <div class="orb orb-1" style="position: absolute; width: 600px; height: 600px; border-radius: 50%; filter: blur(100px); opacity: 0.15; background: #8b5cf6; top: -200px; right: -200px; animation: floatOrb 15s infinite ease-in-out;"></div>
+    <div class="orb orb-2" style="position: absolute; width: 500px; height: 500px; border-radius: 50%; filter: blur(100px); opacity: 0.15; background: #ec4899; bottom: -250px; left: -150px; animation: floatOrb 15s infinite ease-in-out 5s;"></div>
+  </div>
+
+  <!-- SPARKLES -->
+  <div class="position-fixed top-0 start-0 w-100 h-100" style="pointer-events: none; z-index: 1;">
+    <div class="sparkle" style="top:20%;left:10%;"></div>
+    <div class="sparkle" style="top:60%;right:15%;animation-delay:1s;"></div>
+    <div class="sparkle" style="bottom:30%;left:25%;animation-delay:2s;"></div>
+  </div>
+
+  <!-- MESSAGES -->
+  {% if messages %}
+    <div class="text-center mb-4 fade-in-top">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} d-inline-block glass morph-card p-3 mb-2 shadow-lg" style="border-radius: 20px; backdrop-filter: blur(16px);">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- DASHBOARD HEADER -->
+  <div class="text-center mb-5">
+    <h2 class="display-6 fw-light mb-3" style="color:#FFD700;">Staff Performance Dashboard</h2>
+    <div class="d-flex justify-content-center gap-5 flex-wrap">
+      <small style="color:#FFD700;"><i class="bi bi-calendar-event-fill me-2"></i> {{ today }}</small>
+      <small style="color:#FFD700;"><i class="bi bi-shield-lock-fill me-2"></i> {{ role|title }} Access</small>
+      <small style="color:#1E90FF;"><i class="bi bi-clock-fill me-2"></i> <span id="live-time"></span></small>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-4" data-aos="flip-left" data-aos-delay="100">
+      <div class="card stat-card glass morph-card float" style="animation-delay: 0s;">
+        <div class="icon-wrapper bg-gradient-purple">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="text-muted fw-medium">Total Staff</h6>
+          <h3 class="fw-bold text-dark">{{ report_data|length }}</h3>
+          <small class="text-white-50">Active Members • All Shifts Covered</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4" data-aos="flip-left" data-aos-delay="300">
+      <div class="card stat-card glass morph-card float" style="animation-delay: 1s;">
+        <div class="icon-wrapper bg-gradient-green">
+          <i class="bi bi-check2-square"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="text-muted fw-medium">Total Works</h6>
+          <h3 class="fw-bold text-dark">{{ grand_scount }}</h3>
+          <small class="text-white-50">Completed Tasks • High Efficiency</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4" data-aos="flip-left" data-aos-delay="500">
+      <div class="card stat-card glass morph-card float" style="animation-delay: 2s;">
+        <div class="icon-wrapper bg-gradient-pink">
+          <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div class="stat-content">
+          <h6 class="text-muted fw-medium">Total Revenue</h6>
+          <h3 class="fw-bold text-dark">₹{{ grand_total|floatformat:0 }}</h3>
+          <small class="text-white-50">Daily Earnings • Profit Surge</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP PERFORMER -->
+  {% if best_staff %}
+  <div class="top-performer glass morph-card p-5 mb-5 position-relative overflow-hidden" data-aos="zoom-in">
+    <div class="glow-bg"></div>
+    <div class="trophy-3d mb-4">
+      <i class="bi bi-trophy-fill"></i>
+    </div>
+    <div class="ribbon-3d">Champion</div>
+
+    <div class="row align-items-center">
+      <div class="col-md-4 text-center">
+        <div class="avatar-3d mx-auto mb-3">
+          {{ best_staff.staff_name|slice:":1"|upper }}
+        </div>
+        <h4 class="fw-bold text-gradient mb-1">{{ best_staff.staff_name }}</h4>
+        <p class="text-muted mb-2">{{ best_staff.role|title }}</p>
+        <span class="badge bg-gradient-primary text-white px-4 py-2 shadow-sm">
+          <i class="bi bi-trophy-fill me-1"></i> CHAMPION
+        </span>
+      </div>
+      <div class="col-md-8">
+        <div class="row g-3">
+          <div class="col-4">
+            <div class="card glass morph-card p-3 text-center">
+              <p class="small text-muted mb-1">Service</p>
+              <h5 class="fw-bold text-primary mb-2">₹{{ best_staff.serfee|floatformat:0 }}</h5>
+              <div class="progress" style="height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                <div class="progress-bar bg-gradient-purple" style="width: 85%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card glass morph-card p-3 text-center">
+              <p class="small text-muted mb-1">Works</p>
+              <h5 class="fw-bold text-success mb-2">{{ best_staff.scount }}</h5>
+              <div class="progress" style="height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                <div class="progress-bar bg-gradient-green" style="width: 92%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card glass morph-card p-3 text-center">
+              <p class="small text-muted mb-1">Total</p>
+              <h5 class="fw-bold text-info mb-2">₹{{ best_staff.total|floatformat:0 }}</h5>
+              <div class="progress" style="height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                <div class="progress-bar bg-gradient-pink" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- PERFORMANCE MATRIX -->
+  <div class="card glass morph-card table-pro mb-5 shadow-xl" data-aos="fade-up">
+    <div class="card-header py-4 px-4 d-flex justify-content-between align-items-center gradient-header">
+      <h5 class="fw-bold mb-0 text-white d-flex align-items-center">
+        <i class="bi bi-grid-3x3-gap-fill me-2"></i> Performance Matrix
+      </h5>
+      <button class="btn btn-outline-light btn-sm px-4" style="border-radius: 50px;">
+        Export Data <i class="bi bi-download ms-1"></i>
+      </button>
+    </div>
+
+    <div class="table-responsive p-3">
+      <table class="table align-middle text-center mb-0 table-hover modern-table">
+        <thead>
+          <tr class="text-secondary fw-semibold">
+            <th>STAFF</th>
+            <th>ROLE</th>
+            <th>SHIFT</th>
+            <th>WORKS</th>
+            <th>REVENUE</th>
+            <th>PAYMENTS</th>
+            <th>CLEANING</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in report_data %}
+          <tr class="table-row-glass {% if best_staff and s.staff_name == best_staff.staff_name %}highlight-row{% endif %}">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar-3d" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                  {{ s.staff_name|slice:":1"|upper }}
+                </div>
+                <div class="text-start">
+                  <div class="fw-semibold text-dark">{{ s.staff_name }}</div>
+                  <small class="text-muted">ID: {{ s.staff_obj.id }}</small>
+                </div>
+              </div>
+            </td>
+            <td><span class="role-badge">{{ s.role|title }}</span></td>
+            <td><small class="text-muted">{{ s.shift_start|default:"—" }} - {{ s.shift_end|default:"—" }}</small></td>
+            <td class="fw-bold text-primary">{{ s.scount }}</td>
+            <td>
+              <div><small class="text-muted">Service:</small> <strong class="text-primary">₹{{ s.serfee|floatformat:0 }}</strong></div>
+              <div><small class="text-muted">Bank:</small> <strong class="text-purple">₹{{ s.depfee|floatformat:0 }}</strong></div>
+              <div><small class="text-muted">Total:</small> <strong>₹{{ s.total|floatformat:0 }}</strong></div>
+            </td>
+            <td>
+              <div><i class="bi bi-cash-coin text-success me-1"></i> <strong>₹{{ s.cash|floatformat:0 }}</strong></div>
+              <div><i class="bi bi-phone text-info me-1"></i> <strong>₹{{ s.gpay|floatformat:0 }}</strong></div>
+            </td>
+            <td class="text-center">
+              {% if s.cleaning_done %}
+                <span class="status-badge approved">✔</span>
+              {% else %}
+                <span class="status-badge pending">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-3">No staff performance data available.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="bg-light-subtle">
+          <tr class="fw-bold text-dark">
+            <td colspan="3" class="text-end pe-3 text-gradient">GRAND TOTAL</td>
+            <td>{{ grand_scount }}</td>
+            <td>
+              <div><strong class="text-primary">₹{{ grand_serfee|floatformat:0 }}</strong></div>
+              <div><strong class="text-purple">₹{{ grand_depfee|floatformat:0 }}</strong></div>
+              <div><strong>₹{{ grand_total|floatformat:0 }}</strong></div>
+            </td>
+            <td>
+              <div><strong class="text-success">₹{{ grand_cash|floatformat:0 }}</strong></div>
+              <div><strong class="text-info">₹{{ grand_gpay|floatformat:0 }}</strong></div>
+            </td>
+            <td>—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- MANAGER SECTIONS -->
+  {% if role == "manager" %}
+  <div class="row g-4">
+    <div class="col-lg-6" data-aos="fade-right">
+      <div class="card glass morph-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-gradient mb-0">
+            <i class="bi bi-person-plus-fill me-2"></i> Staff Approvals ({{ pending_staff.count }})
+          </h5>
+        </div>
+        <div class="list-group">
+          {% for p in pending_staff %}
+          <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-3" style="border-bottom: 1px dashed rgba(255,255,255,0.2);">
+            <div>
+              <strong>{{ p.name }}</strong> <small class="text-muted">({{ p.role }})</small><br>
+              <small class="text-muted">Applied: {{ p.created_at|date:"M d, Y" }}</small>
+            </div>
+            <div class="btn-group">
+              <form method="POST" action="{% url 'staff:approve_staff' p.id %}" style="display:inline;">{% csrf_token %}
+                <button class="btn btn-sm btn-success px-3" style="border-radius: 50px;">
+                  <i class="bi bi-check"></i>
+                </button>
+              </form>
+              <form method="POST" action="{% url 'staff:reject_staff' p.id %}" style="display:inline;">{% csrf_token %}
+                <button class="btn btn-sm btn-danger px-3" style="border-radius: 50px;">
+                  <i class="bi bi-x"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-muted text-center py-3">No pending approvals.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6" data-aos="fade-left">
+      <div class="card glass morph-card p-4">
+        <h5 class="fw-bold text-gradient mb-3">
+          <i class="bi bi-receipt-cutoff me-2"></i> Expense Tracker
+        </h5>
+        <p class="mb-3"><strong>Total Today:</strong> <span class="text-danger">₹{{ total_expenses|floatformat:0 }}</span></p>
+        <div class="list-group">
+          {% for e in recent_expenses %}
+          <div class="list-group-item bg-transparent border-0 d-flex justify-content-between py-2" style="border-bottom: 1px dashed rgba(255,255,255,0.2);">
+
+          <div>
+            <strong><e class="type">{{ e.type }}</e></strong>
+          </div>
+            <div>
+              <strong>{{ e.title }}</strong><br>
+              <small class="text-muted">{{ e.date|date:"M d" }}</small>
+
+            </div>
+            <strong class="text-danger">-₹{{ e.amount|floatformat:0 }}</strong>
+          </div>
+          {% empty %}
+          <p class="text-muted text-center py-3">No expenses recorded.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- LIVE TIME SCRIPT -->
+<script>
+function updateTime() {
+  const now = new Date();
+  const options = { hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false };
+  document.getElementById('live-time').textContent = now.toLocaleTimeString([], options);
+}
+setInterval(updateTime, 1000);
+updateTime();
+</script>
+
+<!-- CSS STYLES -->
+<style>
+/* Your full CSS copied from previous code, all animations, gradients, table styles, cards, badges */
+body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0f31c8 0%, #63af92 100%); color: #1e293b; min-height:100vh; }
+.dashboard-wrapper { max-width:1600px; position: relative; z-index: 2; }
+.glass { background: rgba(255,255,255,0.22); border-radius: 20px; backdrop-filter: blur(16px); border:1px solid rgba(255,255,255,0.3); box-shadow:0 8px 32px rgba(0,0,0,0.1); transition: all 0.4s ease; }
+.morph-card:hover { transform: translateY(-8px) scale(1.02); box-shadow:0 20px 40px rgba(0,0,0,0.15); }
+.avatar-3d { width:80px; height:80px; border-radius:50%; display:grid; place-items:center; font-size:2rem; color:white; font-weight:700; background: linear-gradient(45deg,#8b5cf6,#d946ef); box-shadow:0 0 20px rgba(139,92,246,0.5); animation: rotate3D 10s infinite linear; }
+@keyframes rotate3D {0%{transform:rotateY(0deg);}100%{transform:rotateY(360deg);}}
+.float { animation: float 4s ease-in-out infinite; }
+@keyframes float {0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.status-badge.approved {background:#4ade80;color:#fff;padding:4px 12px;border-radius:20px;font-size:.85rem;}
+.status-badge.pending {background:#f87171;color:#fff;padding:4px 12px;border-radius:20px;font-size:.85rem;}
+.highlight-row {background:rgba(255,215,0,0.1);}
+.role-badge {background:rgba(59,130,246,0.1);color:#3b82f6;padding:4px 10px;border-radius:12px;font-size:.8rem;}
+.gradient-header {background: linear-gradient(135deg,#8b5cf6,#d946ef);border-radius:20px 20px 0 0;}
+</style>
+
+{% endblock %}

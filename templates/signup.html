@@ -1,0 +1,244 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Account | Staff Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, #d0e4ff, #f4f8ff, #ffffff);
+    }
+
+    .container {
+      display: flex;
+      width: 90%;
+      max-width: 1150px;
+      height: 700px;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+      background: #fff;
+    }
+
+    /* ==== LEFT PANEL ==== */
+    .left {
+      flex: 1;
+      background: linear-gradient(135deg, #2648ff, #2a73ff, #6ea8ff);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 70px;
+    }
+
+    .left h1 {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 15px;
+    }
+
+    .left h3 {
+      font-size: 22px;
+      font-weight: 500;
+      color: #c8dbff;
+      margin-bottom: 25px;
+    }
+
+    .left p {
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 420px;
+      color: #e9f1ff;
+    }
+
+    /* ==== RIGHT PANEL ==== */
+    .right {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(20px);
+    }
+
+    .signup-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      padding: 45px 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      transition: 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .signup-box h2 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1f3c;
+      margin-bottom: 30px;
+    }
+
+    .messages {
+      margin-bottom: 20px;
+    }
+
+    .messages p {
+      background: #e5f3ff;
+      color: #004aad;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 13px 15px;
+      margin-bottom: 20px;
+      border: 1px solid #d0d0d0;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: 0.3s;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    input:focus, select:focus {
+      border-color: #2648ff;
+      box-shadow: 0 0 8px rgba(38, 72, 255, 0.3);
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #2a73ff, #2648ff);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #2648ff, #1b2edb);
+    }
+
+    .login-text {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 14px;
+    }
+
+    .login-text a {
+      color: #2648ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* Hide manager code field initially */
+    .manager-code {
+      display: none;
+    }
+
+    @media (max-width: 950px) {
+      .container {
+        flex-direction: column;
+        height: auto;
+        border-radius: 0;
+      }
+
+      .left {
+        display: none;
+      }
+
+      .right {
+        padding: 80px 20px;
+      }
+    }
+  </style>
+
+  <script>
+    function toggleManagerCode() {
+      const role = document.getElementById('role').value;
+      const codeDiv = document.getElementById('manager_code_div');
+      codeDiv.style.display = (role === 'manager') ? 'block' : 'none';
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <h1>Join Our Team</h1>
+      <h3>Staff Management Portal</h3>
+      <p>
+        Create your account to manage tasks, check attendance, and collaborate 
+        with your team efficiently using our streamlined system.
+      </p>
+    </div>
+
+    <div class="right">
+      <div class="signup-box">
+        <h2>Create Account</h2>
+
+        {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+          <p class="{{ message.tags }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+          {% csrf_token %}
+          <input type="text" name="full_name" placeholder="Full Name" required />
+          <input type="email" name="email" placeholder="Email" required />
+          <input type="password" name="password" placeholder="Password" required />
+          <input type="password" name="password2" placeholder="Confirm Password" required />
+
+          <select name="role" id="role" onchange="toggleManagerCode()">
+            <option value="staff">Staff</option>
+            <option value="manager">Manager</option>
+          </select>
+
+          <div id="manager_code_div" class="manager-code">
+            <input type="text" name="manager_code" placeholder="Manager Code" />
+          </div>
+
+          <button type="submit">Sign Up</button>
+        </form>
+
+        <p class="login-text">
+          Already have an account? <a href="{% url 'staff:login' %}">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Cleaning Activity{% endblock %}
+
+{% block role_links %}
+<li><a href="{% url 'staff:staff_cleaning_dashboard' %}">Cleaning Activity</a></li>
+{% endblock %}
+
+{% block content %}
+<h2>My Cleaning Activities</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Add Activity</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Activity</th>
+            <th>Description</th>
+            <th>Points</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.get_activity_type_display }}</td>
+            <td>{{ entry.description }}</td>
+            <td>{{ entry.points }}</td>
+            <td>{% if entry.is_completed %}✅ Completed{% else %}⏳ Pending{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No activities yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
